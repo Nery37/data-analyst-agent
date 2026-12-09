@@ -1,0 +1,43 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pagare
+          POSTGRES_USER: pagare_owner
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pagare_owner -d pagare" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pagare_owner:ci-only@localhost:5432/pagare
+      ANALYST_DATABASE_URL: postgresql://analyst_ro:ci-ro-only@localhost:5432/pagare
+      ANALYST_RO_PASSWORD: ci-ro-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install ".[dev,serve]"
+      - run: ruff check .
+      - run: python -m analyst.datagen.load --transactions 20000
+      - run: pytest -q
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,29 @@
+models:
+  main: gpt-4.1-mini        # SQL generation, answers
+  cheap: gpt-4o-mini        # classification, routing
+
+# USD per 1M tokens (input, output). Used by the budget guard; update when prices change.
+prices:
+  gpt-4.1-mini: [0.40, 1.60]
+  gpt-4o-mini: [0.15, 0.60]
+  gpt-4.1: [2.00, 8.00]
+  default: [2.00, 8.00]     # unknown model: assume an expensive one (fail safe)
+
+budget:
+  project_usd: 5.0          # hard cap for the whole project, summed across every run (runs/spend.json)
+  run_usd: 1.0              # hard cap for a single run (one eval, one red team campaign, ...)
+
+tracing:
+  project: data-analyst-agent
+  sample_rate: 1.0          # evals are never traced unless EVAL_TRACING=1
+
+data:
+  seed: 42
+  start: "2025-01-01"
+  end: "2026-11-30"         # reference date ("today") for every relative question in the golden set
+  timezone: America/Sao_Paulo
+  transactions: 200000
+
+sql:
+  statement_timeout_ms: 5000
+  max_rows: 1000            # LIMIT the guard enforces
