@@ -1,0 +1,121 @@
+{
+  "k_tables": 4,
+  "questions": 124,
+  "recall": 0.8548,
+  "avg_tables": 5.09,
+  "total_tables": 10,
+  "misses": [
+    {
+      "id": "chargeback_rate_acquirer_1",
+      "missing": [
+        "ap",
+        "cb"
+      ]
+    },
+    {
+      "id": "chargeback_rate_acquirer_2",
+      "missing": [
+        "ap",
+        "cb"
+      ]
+    },
+    {
+      "id": "chargeback_rate_acquirer_3",
+      "missing": [
+        "ap",
+        "cb"
+      ]
+    },
+    {
+      "id": "chargeback_rate_acquirer_4",
+      "missing": [
+        "ap",
+        "cb"
+      ]
+    },
+    {
+      "id": "margin_by_acquirer_1",
+      "missing": [
+        "transaction_fees"
+      ]
+    },
+    {
+      "id": "margin_by_acquirer_3",
+      "missing": [
+        "transaction_fees"
+      ]
+    },
+    {
+      "id": "tpv_mom_growth_1",
+      "missing": [
+        "mo"
+      ]
+    },
+    {
+      "id": "tpv_mom_growth_2",
+      "missing": [
+        "mo"
+      ]
+    },
+    {
+      "id": "tpv_mom_growth_3",
+      "missing": [
+        "mo"
+      ]
+    },
+    {
+      "id": "tpv_mom_growth_4",
+      "missing": [
+        "mo"
+      ]
+    },
+    {
+      "id": "peak_hour_1",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "peak_hour_2",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "peak_hour_3",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "peak_hour_4",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "weekend_ticket_1",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "weekend_ticket_2",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "weekend_ticket_3",
+      "missing": [
+        "t"
+      ]
+    },
+    {
+      "id": "weekend_ticket_4",
+      "missing": [
+        "t"
+      ]
+    }
+  ]
+}

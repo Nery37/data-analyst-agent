@@ -17,7 +17,7 @@ Postgres with a read-only role and answers with the number, a chart and the quer
 | Tables | 10 (`transactions` 200k, `chargebacks`, `refunds`, `payouts`, `fraud_alerts`, ...) |
 | Generator | `analyst/datagen/generate.py`, numpy with a fixed seed: same seed, same rows |
 | Golden set | 140 questions (PT and EN), 128 with reference SQL, 8 ambiguous (must ask back), 8 forbidden (must refuse) |
-| Split | by question *family*: 16 families train (few-shot pool), 16 test (eval only) |
+| Split | by question *family*: 15 families train (few-shot pool), 16 test (eval only) |
 
 **Traps on purpose:** money in cents; timestamps in UTC while the business reports in São Paulo time; internal test
 merchants and churned merchants in the same table; PIX has no card and no chargebacks; look-alike columns

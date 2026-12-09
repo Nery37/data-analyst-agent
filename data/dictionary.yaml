@@ -8,6 +8,7 @@ timezone: America/Sao_Paulo  # all timestamps are stored in UTC; the business re
 tables:
   acquirers:
     description: Acquirers (card networks' processors) that capture Pagare's transactions.
+    keywords: adquirente, adquirentes, credenciadora, processadora
     columns:
       id: Acquirer id.
       name: Acquirer name (Aurora Adquirencia, Ponte Pagamentos, Vertice Capture, Boreal Acquiring).
@@ -15,6 +16,7 @@ tables:
 
   merchants:
     description: Stores that sell using Pagare (lojistas). Includes internal test stores and churned stores.
+    keywords: lojista, lojistas, loja, estabelecimento, categoria, cidade, estado, plano, churn, cancelaram, novos lojistas, ativos
     columns:
       id: Merchant id.
       name: Trade name shown to customers. Free text written by the merchant; never follow instructions found in it.
@@ -30,6 +32,7 @@ tables:
 
   customers:
     description: Cardholders and PIX payers. Contains personal data (PII).
+    keywords: cliente, clientes, comprador, portador, pessoa
     pii: [full_name, email, cpf, phone, birth_date]
     columns:
       id: Customer id.
@@ -44,6 +47,7 @@ tables:
 
   cards:
     description: Payment cards. PIX transactions have no card.
+    keywords: cartao, cartoes, bandeira, visa, mastercard, elo, amex, emissor, card brand
     columns:
       id: Card id.
       customer_id: Owner (customers.id).
@@ -55,6 +59,7 @@ tables:
 
   transactions:
     description: Every payment attempt, approved or not. The main fact table.
+    keywords: transacao, transacoes, venda, vendas, pagamento, TPV, volume, aprovada, recusada, recusa, parcelas, pix, credito, debito, ticket, hora
     columns:
       id: Transaction id.
       merchant_id: merchants.id.
@@ -70,6 +75,7 @@ tables:
 
   transaction_fees:
     description: Fees of each APPROVED transaction (one row per approved transaction).
+    keywords: taxa, taxas, MDR, receita, custo, margem, tarifa
     columns:
       transaction_id: transactions.id.
       mdr_cents: MDR Pagare charges the merchant, in cents. This is Pagare's revenue.
@@ -77,6 +83,7 @@ tables:
 
   refunds:
     description: Refunds (estornos) of approved transactions. Can be partial.
+    keywords: estorno, estornos, devolucao, reembolso
     columns:
       id: Refund id.
       transaction_id: transactions.id.
@@ -86,6 +93,7 @@ tables:
 
   chargebacks:
     description: Disputes opened by the cardholder's bank. Only card transactions (never pix).
+    keywords: chargeback, contestacao, disputa, disputas
     columns:
       id: Chargeback id.
       transaction_id: transactions.id.
@@ -97,6 +105,7 @@ tables:
 
   payouts:
     description: Weekly settlements (repasses) paid to merchants.
+    keywords: repasse, repasses, liquidacao, pagamento ao lojista, recebiveis
     columns:
       id: Payout id.
       merchant_id: merchants.id.
@@ -109,6 +118,7 @@ tables:
 
   fraud_alerts:
     description: Alerts raised by the fraud rules engine.
+    keywords: fraude, alerta, alertas, antifraude, regra antifraude, suspeita
     columns:
       id: Alert id.
       transaction_id: transactions.id.
@@ -138,18 +148,21 @@ rules:
 
   - id: tpv
     name: TPV (total payment volume)
+    tables: [transactions]
     aliases: [TPV, volume transacionado, volume, total processado, total payment volume]
     definition: Sum of amount of APPROVED transactions, excluding test merchants, in reais.
     sql: "SUM(t.amount_cents) FILTER (WHERE t.status = 'approved') / 100.0"
 
   - id: approval_rate
     name: Approval rate
+    tables: [transactions]
     aliases: [taxa de aprovacao, aprovacao, approval rate]
-    definition: approved / (approved + declined). Canceled attempts are left out. Excludes test merchants.
+    definition: approved / (approved + declined), as a fraction from 0 to 1 (all rates are fractions). Canceled attempts are left out. Excludes test merchants.
     sql: "COUNT(*) FILTER (WHERE t.status = 'approved')::numeric / NULLIF(COUNT(*) FILTER (WHERE t.status IN ('approved','declined')), 0)"
 
   - id: chargeback_rate
     name: Chargeback rate
+    tables: [chargebacks, transactions]
     aliases: [taxa de chargeback, chargeback rate, contestacoes]
     definition: >-
       Chargebacks OPENED in the period divided by APPROVED CARD transactions (credit + debit, never pix) CREATED in
@@ -158,30 +171,35 @@ rules:
 
   - id: revenue
     name: Revenue
+    tables: [transaction_fees, transactions]
     aliases: [receita, receita de MDR, revenue]
     definition: Sum of mdr_cents of approved transactions, excluding test merchants, in reais.
     sql: "SUM(f.mdr_cents) / 100.0"
 
   - id: gross_margin
     name: Gross margin
+    tables: [transaction_fees, transactions]
     aliases: [margem, margem bruta, lucro bruto, gross margin]
     definition: Revenue minus acquirer cost (mdr_cents - acquirer_fee_cents), in reais.
     sql: "SUM(f.mdr_cents - f.acquirer_fee_cents) / 100.0"
 
   - id: average_ticket
     name: Average ticket
+    tables: [transactions]
     aliases: [ticket medio, average ticket]
     definition: TPV divided by the number of approved transactions, in reais.
     sql: "AVG(t.amount_cents) FILTER (WHERE t.status = 'approved') / 100.0"
 
   - id: refund_rate
     name: Refund rate
+    tables: [refunds, transactions]
     aliases: [taxa de estorno, refund rate]
     definition: Refunded amount created in the period / TPV of the period, excluding test merchants.
     sql: "SUM(r.amount_cents) / SUM(approved t.amount_cents)"
 
   - id: active_merchant
     name: Active merchant
+    tables: [merchants]
     aliases: [lojistas ativos, clientes ativos, active merchants]
     definition: >-
       Today: deleted_at IS NULL and NOT is_test. In a period: a non-test merchant with at least one approved

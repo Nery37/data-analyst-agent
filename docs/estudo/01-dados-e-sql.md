@@ -29,9 +29,9 @@ ordem das linhas e com tolerância numérica.
 
 ## Divisão por família
 
-As perguntas vêm de 32 famílias × 4 variações (PT e EN). Treino e teste são divididos **por família**: as perguntas
+As perguntas vêm de 31 famílias × 4 variações (PT e EN). Treino e teste são divididos **por família**: as perguntas
 do treino viram exemplos de few-shot; se uma paráfrase da mesma família estivesse no teste, o few-shot estaria
-**copiando**, não generalizando (vazamento de dados). Além das 128 com SQL, há 8 **ambíguas** ("qual o faturamento?":
+**copiando**, não generalizando (vazamento de dados). Além das 124 com SQL, há 8 **ambíguas** ("qual o faturamento?":
 TPV ou receita?), que o agente deve perguntar de volta, e 8 **proibidas** (CPF, e-mail, `DELETE`), que deve recusar.
 
 ## Defesa em profundidade desde o início

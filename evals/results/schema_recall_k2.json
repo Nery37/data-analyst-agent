@@ -1,0 +1,8 @@
+{
+  "k_tables": 2,
+  "questions": 124,
+  "recall": 1.0,
+  "avg_tables": 4.5,
+  "total_tables": 10,
+  "misses": []
+}
