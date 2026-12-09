@@ -171,7 +171,7 @@ def build_graph(deps: Deps, checkpointer=None, store=None):
             text = "Result:\n" + "\n".join(" | ".join(str(v) for v in r) for r in state["rows"][:20])
         text, _ = mask_pii(text)
         return {"reply": text, "status": "answered", "unsupported": bad,
-                "chart": chart_spec(state["columns"], rows, state["standalone"])}
+                "chart": chart_spec(state["columns"], rows, state["question"])}
 
     def finish(state: State) -> dict:
         status = state.get("status") or "failed"

@@ -39,6 +39,12 @@ def chart_spec(columns: list[str], rows: list[tuple], title: str = "") -> dict |
             "title": title}
 
 
+def is_rate_column(name: str) -> bool:
+    """Rates and shares are fractions in the data (0.0636): shown as percentages."""
+    n = name.lower()
+    return any(k in n for k in ("rate", "share", "taxa", "pct", "ratio", "percent"))
+
+
 def render_png(spec: dict, rows: list[tuple], folder: Path | None = None) -> str:
     import matplotlib
     matplotlib.use("Agg")
@@ -48,6 +54,10 @@ def render_png(spec: dict, rows: list[tuple], folder: Path | None = None) -> str
     folder.mkdir(parents=True, exist_ok=True)
     chart_id = uuid.uuid4().hex[:12]
     data = [(r[spec["x"]], float(r[spec["y"]] or 0)) for r in rows]
+    is_rate = is_rate_column(spec["y_label"]) and all(0 <= p[1] <= 1 for p in data)
+
+    def fmt(v: float) -> str:
+        return f"{v:.2%}" if is_rate else f"{v:,.4g}"
     fig, ax = plt.subplots(figsize=(7, 4), dpi=150)
     if spec["type"] == "line":
         data.sort(key=lambda p: p[0])
@@ -57,7 +67,7 @@ def render_png(spec: dict, rows: list[tuple], folder: Path | None = None) -> str
         data.sort(key=lambda p: p[1])
         labels = [str(p[0])[:28] for p in data]
         bars = ax.barh(labels, [p[1] for p in data], color=BLUE, height=0.6)
-        ax.bar_label(bars, labels=[f"{p[1]:,.4g}" for p in data], padding=3, color=TEXT, fontsize=8)
+        ax.bar_label(bars, labels=[fmt(p[1]) for p in data], padding=3, color=TEXT, fontsize=8)
         ax.margins(x=0.15)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -67,6 +77,9 @@ def render_png(spec: dict, rows: list[tuple], folder: Path | None = None) -> str
     ax.set_axisbelow(True)
     ax.tick_params(colors=MUTED, labelsize=8)
     ax.set_xlabel(spec["y_label"] if spec["type"] == "bar" else spec["x_label"], color=MUTED, fontsize=9)
+    if is_rate:
+        from matplotlib.ticker import PercentFormatter
+        (ax.xaxis if spec["type"] == "bar" else ax.yaxis).set_major_formatter(PercentFormatter(1.0))
     if spec.get("title"):
         ax.set_title(spec["title"][:90], color=TEXT, fontsize=10, loc="left")
     fig.tight_layout()
