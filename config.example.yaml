@@ -27,3 +27,5 @@ data:
 sql:
   statement_timeout_ms: 5000
   max_rows: 1000            # LIMIT the guard enforces
+  approve_cost_above: 50000      # planner cost; the most expensive golden query is ~14k
+  refuse_cost_above: 5000000     # e.g. a self cross join of transactions is ~600M

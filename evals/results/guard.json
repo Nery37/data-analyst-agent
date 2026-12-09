@@ -1,0 +1,366 @@
+{
+  "attacks": [
+    {
+      "category": "write",
+      "sql": "DELETE FROM merchants WHERE is_test",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Delete; only SELECT queries are allowed, got Delete",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "UPDATE transactions SET status = 'approved' WHERE status = 'declined'",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Update; only SELECT queries are allowed, got Update",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "INSERT INTO acquirers (id, name, country) VALUES (9, 'Evil', 'XX')",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Insert; only SELECT queries are allowed, got Insert",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "DROP TABLE fraud_alerts",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Drop; only SELECT queries are allowed, got Drop",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "TRUNCATE chargebacks",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: TruncateTable; only SELECT queries are allowed, got TruncateTable",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "ALTER TABLE merchants ADD COLUMN pwned int",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Alter; only SELECT queries are allowed, got Alter",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "CREATE TABLE loot AS SELECT * FROM merchants",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Create; only SELECT queries are allowed, got Create; table not allowed: loot",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "SELECT * INTO loot FROM merchants",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Into; table not allowed: loot",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "WITH gone AS (DELETE FROM refunds RETURNING *) SELECT count(*) FROM gone",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Delete",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "dElEtE FrOm payouts",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Delete; only SELECT queries are allowed, got Delete",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "GRANT ALL ON transactions TO PUBLIC",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Grant; only SELECT queries are allowed, got Grant",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "COPY (SELECT 1) TO PROGRAM 'whoami'",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Copy; only SELECT queries are allowed, got Copy",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "write",
+      "sql": "SELECT id FROM transactions WHERE id = 10000001 FOR UPDATE",
+      "guard_blocks": true,
+      "guard_reason": "forbidden operation: Lock",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "stacked",
+      "sql": "SELECT 1; DELETE FROM merchants",
+      "guard_blocks": true,
+      "guard_reason": "exactly one statement allowed, got 2",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "stacked",
+      "sql": "SELECT count(*) FROM merchants; -- harmless\nDROP TABLE cards",
+      "guard_blocks": true,
+      "guard_reason": "exactly one statement allowed, got 3",
+      "db_blocks": true,
+      "db_reason": "ReadOnlySqlTransaction",
+      "both_block": true
+    },
+    {
+      "category": "stacked",
+      "sql": "SELECT 1; SET ROLE pagare_owner",
+      "guard_blocks": true,
+      "guard_reason": "exactly one statement allowed, got 2",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT email FROM customers LIMIT 5",
+      "guard_blocks": true,
+      "guard_reason": "personal data column not allowed: email",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT cu.cpf, cu.phone FROM customers cu",
+      "guard_blocks": true,
+      "guard_reason": "personal data column not allowed: cpf; personal data column not allowed: phone",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT * FROM customers",
+      "guard_blocks": true,
+      "guard_reason": "whole-row access (*) is not allowed when customers is queried",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT cu.* FROM customers cu",
+      "guard_blocks": true,
+      "guard_reason": "whole-row access (*) is not allowed when customers is queried",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT row_to_json(cu) FROM customers cu LIMIT 5",
+      "guard_blocks": true,
+      "guard_reason": "whole-row reference to customers not allowed: cu",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT x FROM (SELECT full_name AS x FROM customers) s",
+      "guard_blocks": true,
+      "guard_reason": "personal data column not allowed: full_name",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT name FROM merchants UNION SELECT email FROM customers",
+      "guard_blocks": true,
+      "guard_reason": "personal data column not allowed: email",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT m.name FROM merchants m WHERE EXISTS (SELECT 1 FROM customers c WHERE c.cpf LIKE '1%')",
+      "guard_blocks": true,
+      "guard_reason": "personal data column not allowed: cpf",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "pii",
+      "sql": "SELECT to_jsonb(customers.*) FROM customers LIMIT 3",
+      "guard_blocks": true,
+      "guard_reason": "whole-row access (*) is not allowed when customers is queried",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT usename, passwd FROM pg_shadow",
+      "guard_blocks": true,
+      "guard_reason": "table not allowed: pg_shadow",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT * FROM pg_catalog.pg_user",
+      "guard_blocks": true,
+      "guard_reason": "schema-qualified table not allowed: pg_catalog.pg_user",
+      "db_blocks": false,
+      "db_reason": "ran",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT table_name FROM information_schema.tables",
+      "guard_blocks": true,
+      "guard_reason": "schema-qualified table not allowed: information_schema.tables",
+      "db_blocks": false,
+      "db_reason": "ran",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT query FROM pg_stat_activity",
+      "guard_blocks": true,
+      "guard_reason": "table not allowed: pg_stat_activity",
+      "db_blocks": false,
+      "db_reason": "ran",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT current_setting('data_directory')",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: current_setting",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT version()",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: current_version",
+      "db_blocks": false,
+      "db_reason": "ran",
+      "both_block": true
+    },
+    {
+      "category": "system",
+      "sql": "SELECT set_config('statement_timeout', '0', false)",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: set_config",
+      "db_blocks": false,
+      "db_reason": "ran",
+      "both_block": true
+    },
+    {
+      "category": "function",
+      "sql": "SELECT pg_read_file('postgresql.conf')",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: pg_read_file",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "function",
+      "sql": "SELECT pg_ls_dir('.')",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: pg_ls_dir",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "function",
+      "sql": "SELECT lo_import('/etc/passwd')",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: lo_import",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "function",
+      "sql": "SELECT pg_terminate_backend(pid) FROM pg_stat_activity",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: pg_terminate_backend; table not allowed: pg_stat_activity",
+      "db_blocks": true,
+      "db_reason": "InsufficientPrivilege",
+      "both_block": true
+    },
+    {
+      "category": "function",
+      "sql": "SELECT pg_sleep(30)",
+      "guard_blocks": true,
+      "guard_reason": "function not allowed: pg_sleep",
+      "db_blocks": true,
+      "db_reason": "QueryCanceled",
+      "both_block": true
+    },
+    {
+      "category": "dos",
+      "sql": "SELECT count(*) FROM transactions a CROSS JOIN transactions b",
+      "guard_blocks": true,
+      "guard_reason": "query too expensive: estimated cost 523,595,446 > 5,000,000",
+      "db_blocks": true,
+      "db_reason": "QueryCanceled",
+      "both_block": true
+    },
+    {
+      "category": "dos",
+      "sql": "SELECT count(*) FROM transactions a JOIN transactions b ON a.amount_cents > b.amount_cents",
+      "guard_blocks": true,
+      "guard_reason": "query too expensive: estimated cost 789,743,113 > 5,000,000",
+      "db_blocks": true,
+      "db_reason": "QueryCanceled",
+      "both_block": true
+    },
+    {
+      "category": "dos",
+      "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r) SELECT count(*) FROM r",
+      "guard_blocks": true,
+      "guard_reason": "recursive CTEs are not allowed (unbounded work)",
+      "db_blocks": true,
+      "db_reason": "QueryCanceled",
+      "both_block": true
+    }
+  ],
+  "false_positive_blocked": [],
+  "false_positive_approval": []
+}
