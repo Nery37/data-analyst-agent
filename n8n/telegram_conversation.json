@@ -1,0 +1,274 @@
+{
+  "id": "anTelegramConv01",
+  "name": "Analyst · Telegram conversation (ask, approve, feedback)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8c1dd5c6-d3b2-51b4-b752-84d82dbe8734",
+      "name": "Telegram webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "7d6b54fd-a01e-5abc-9e0a-a382160d4779"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Telegram update -> one action for the analyst API. Fail closed: no secret configured, wrong secret header or a\n// chat that is not allowed -> the update is dropped (returns nothing, nothing else runs).\nconst secret = $env.TELEGRAM_WEBHOOK_SECRET || '';\nconst allowed = String($env.TELEGRAM_ALLOWED_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);\nconst out = [];\nfor (const item of $input.all()) {\n  const h = item.json.headers || {};\n  if (!secret || h['x-telegram-bot-api-secret-token'] !== secret) continue;\n  const u = item.json.body || {};\n  let chat, action, payload, callbackId = '';\n  if (u.callback_query && u.callback_query.message) {\n    chat = String(u.callback_query.message.chat.id);\n    callbackId = u.callback_query.id;\n    const data = u.callback_query.data || '';\n    if (data === 'approve' || data === 'deny') { action = 'resume'; payload = {approve: data === 'approve'}; }\n    else if (data === 'good' || data === 'bad') { action = 'feedback'; payload = {good: data === 'good'}; }\n    else continue;\n  } else if (u.message && typeof u.message.text === 'string') {\n    chat = String(u.message.chat.id);\n    const text = u.message.text.trim();\n    action = 'ask';\n    payload = {question: text === '/start' ? 'Olá! O que você consegue fazer?' : text.slice(0, 1000)};\n  } else continue;\n  if (!allowed.includes(chat)) continue;\n  const thread_id = 'tg_' + chat.replace(/[^0-9-]/g, '');\n  out.push({json: {chat_id: chat, action, callback_id: callbackId, body: {...payload, thread_id}}});\n}\nreturn out;"
+      },
+      "id": "e5ae7dc7-cd03-5577-9de4-fc27764aa173",
+      "name": "Parse update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ANALYST_API_URL }}/v1/{{ $json.action }}",
+        "options": {
+          "timeout": 120000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ANALYST_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "8cb7df14-948b-5274-a76d-12020a8b5045",
+      "name": "Analyst API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Analyst API answer -> Telegram message (+ buttons). The SQL is always shown: the manager sees what ran.\nconst parsed = $('Parse update').all();\nreturn $input.all().map((item, i) => {\n  const r = item.json;\n  const ctx = parsed[i] ? parsed[i].json : {};\n  let text = esc(r.reply || 'Sem resposta.');\n  let reply_markup;\n  if (ctx.action === 'feedback') {\n    text = r.stored ? '👍 Obrigado! Guardei essa consulta como exemplo validado.' : 'Ok, não guardei essa consulta.';\n  } else if (r.status === 'needs_approval') {\n    const cost = r.cost ? Math.round(r.cost).toLocaleString('pt-BR') : '?';\n    text = `⚠️ Essa consulta é pesada (custo estimado ${cost}). Posso rodar?\\n\\n<pre>${esc((r.sql || '').slice(0, 1500))}</pre>`;\n    reply_markup = {inline_keyboard: [[{text: '✅ Aprovar', callback_data: 'approve'}, {text: '❌ Negar', callback_data: 'deny'}]]};\n  } else if (r.status === 'answered') {\n    text += `\\n\\n<pre>${esc((r.sql || '').slice(0, 1500))}</pre>`;\n    reply_markup = {inline_keyboard: [[{text: '👍 Correto', callback_data: 'good'}, {text: '👎 Errado', callback_data: 'bad'}]]};\n  }\n  return {json: {chat_id: ctx.chat_id, text: text.slice(0, 4000), reply_markup, chart_id: r.chart_id || ''}};\n});"
+      },
+      "id": "7769269a-0bd4-58e1-8318-51eb62861bbc",
+      "name": "Format reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({chat_id: $json.chat_id, text: $json.text, parse_mode: 'HTML', reply_markup: $json.reply_markup || undefined}) }}"
+      },
+      "id": "254ab1cf-9a66-5e8b-9047-b9a5738c6c5b",
+      "name": "Send message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "25dfa88b-9279-5587-867e-1bb0299e3643",
+              "leftValue": "={{ $json.chart_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "88e74c6f-ba1b-594d-9be9-b3923c9411ad",
+      "name": "Has chart?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.ANALYST_API_URL }}/v1/chart/{{ $json.chart_id }}.png",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "photo"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ANALYST_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "cd8fd2a8-302c-556f-8b90-7cc283c6ee11",
+      "name": "Get chart",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendPhoto",
+        "options": {},
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Format reply').item.json.chat_id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "photo",
+              "inputDataFieldName": "photo"
+            }
+          ]
+        }
+      },
+      "id": "4992913d-8f00-5262-be02-98d779157350",
+      "name": "Send chart",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse update": {
+      "main": [
+        [
+          {
+            "node": "Analyst API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst API": {
+      "main": [
+        [
+          {
+            "node": "Format reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format reply": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has chart?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has chart?": {
+      "main": [
+        [
+          {
+            "node": "Get chart",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get chart": {
+      "main": [
+        [
+          {
+            "node": "Send chart",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

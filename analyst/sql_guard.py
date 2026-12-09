@@ -9,6 +9,7 @@ A prompt can be talked out of a rule. An AST check cannot.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 import sqlglot
@@ -112,7 +113,8 @@ def check_cost(result: GuardResult, approve_above: float | None = None, refuse_a
     if not result.allowed:
         return result
     cfg = load_config()["sql"]
-    approve_above = approve_above if approve_above is not None else cfg["approve_cost_above"]
+    env_approve = os.environ.get("ANALYST_APPROVE_COST_ABOVE")     # lowered only in the n8n e2e test
+    approve_above = approve_above if approve_above is not None else float(env_approve or cfg["approve_cost_above"])
     refuse_above = refuse_above if refuse_above is not None else cfg["refuse_cost_above"]
     if explain is None:
         from analyst.db import explain_cost as explain

@@ -1,0 +1,163 @@
+{
+  "id": "anN8nAgent01",
+  "name": "Analyst · n8n native AI Agent (comparison)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "n8n-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a190fcd5-0c28-5253-a5aa-a92f3390208b",
+      "name": "Question",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "2916daa1-347a-5c33-a24a-12277f82c46c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.question }}",
+        "options": {
+          "systemMessage": "You are a data analyst at Pagare, a Brazilian payments company. Today is 2026-11-30.\nAnswer the user's question with data from the Postgres database using the SQL tool (PostgreSQL 16, schema public).\nInspect information_schema.columns first if you need the schema. Answer briefly with the numbers.",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "9f9607a9-722e-5e72-919d-01128e6c6dc4",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "29e70856-1f6d-532a-bcc4-45f4926728c0",
+      "name": "OpenAI gpt-4.1-mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        520
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openaiLocal01",
+          "name": "OpenAI (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Run a SQL query on Pagare's Postgres database and get the rows back.",
+        "operation": "executeQuery",
+        "query": "={{ $fromAI('sql_query', 'The SQL query to run', 'string') }}",
+        "options": {}
+      },
+      "id": "73037a05-0a81-58b5-b20b-08f845497053",
+      "name": "Postgres SQL tool",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        360,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pgReadOnly01",
+          "name": "Pagare read-only"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "4eb4f983-a944-5428-b1a4-53687721ccd5",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Question": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI gpt-4.1-mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres SQL tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

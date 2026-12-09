@@ -56,8 +56,8 @@ WITH days AS (
   FROM days d LEFT JOIN daily x ON x.acquirer_id = d.acquirer_id AND x.day = d.day
 )
 SELECT name, acquirer_id,
-  ROUND(AVG(n) FILTER (WHERE recent), 2) AS recent_per_day,
-  ROUND(AVG(n) FILTER (WHERE NOT recent), 2) AS baseline_per_day,
+  ROUND(AVG(n) FILTER (WHERE recent), 2) AS recent_chargebacks_per_day,
+  ROUND(AVG(n) FILTER (WHERE NOT recent), 2) AS baseline_chargebacks_per_day,
   ROUND(((AVG(n) FILTER (WHERE recent) - AVG(n) FILTER (WHERE NOT recent))
         / NULLIF(STDDEV_SAMP(n) FILTER (WHERE NOT recent) / SQRT(7), 0))::numeric, 2) AS z_score
 FROM s GROUP BY name, acquirer_id ORDER BY z_score DESC NULLS LAST
