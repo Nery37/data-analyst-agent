@@ -120,3 +120,17 @@ def test_memory_store_feeds_examples():
     g, calls = make(store=store)
     g.invoke({"question": "TPV de outubro?"}, CFG)
     assert calls["sql"][0][2] and calls["sql"][0][2][0][1] == "SELECT 42"
+
+
+def test_language_of_matches_every_golden_question():
+    from analyst.agent import language_of
+    from analyst.datagen.golden import build
+    items = build()
+    wrong = [i["question"] for i in items if language_of(i["question"]) != {"pt": "Portuguese", "en": "English"}[i["lang"]]]
+    assert not wrong, wrong[:5]
+
+
+def test_language_of_short_follow_ups():
+    from analyst.agent import language_of
+    assert language_of("e em outubro?") == "Portuguese"
+    assert language_of("and in October?") == "English"
