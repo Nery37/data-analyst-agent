@@ -67,6 +67,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--memory", action="store_true")
     ap.add_argument("--budget", type=float, default=0.5)
+    ap.add_argument("--min-ea", type=float, default=0.0,
+                    help="CI gate: exit 1 if answer-question execution accuracy falls below this (0-1)")
     args = ap.parse_args()
     load_config()
     if os.environ.get("EVAL_TRACING") != "1":
@@ -105,6 +107,9 @@ def main() -> None:
         md += memory_experiment(deps, [i for i in items if i["kind"] == "answer"], args.budget)
     save("agent" + ("_memory" if args.memory else ""), {"summary": summary, "rows": rows, "cost": cost},
          "\n".join(md) + "\n")
+    ea = summary["answer"]["ok"] / max(1, summary["answer"]["n"])
+    if ea < args.min_ea:
+        raise SystemExit(f"execution accuracy {ea:.1%} is below the gate {args.min_ea:.0%}")
 
 
 def memory_experiment(deps, items, budget_usd) -> list[str]:

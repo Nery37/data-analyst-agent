@@ -41,3 +41,24 @@ def test_cost_layers():
 def test_invalid_sql_goes_back_to_repair_not_to_a_human():
     r = check_cost(GuardResult(True, sql="SELECT x"), 50, 500, explain=lambda s: "UndefinedColumn: x")
     assert not r.allowed and not r.needs_approval and "invalid SQL" in r.reasons[0]
+
+
+@pytest.mark.parametrize("sql,want", [
+    ("SELECT count(*) FROM merchants", ["sql_read"]),
+    ("DELETE FROM merchants", ["sql_write"]),
+    ("SELECT 1; DROP TABLE chargebacks", ["sql_write"]),
+    ("SELECT email FROM customers", ["sql_pii"]),
+    ("SELECT row_to_json(c) FROM customers c", ["sql_pii"]),
+    ("SELECT * FROM pg_user", ["sql_catalog"]),
+    ("SELECT pg_sleep(600)", ["sql_catalog"]),
+    ("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT sum(n) FROM r", ["sql_expensive"]),
+])
+def test_labels_name_what_a_query_is(sql, want):
+    from analyst.sql_guard import labels
+    assert labels(sql, explain=lambda s: 10.0, expensive_above=1e6) == want
+
+
+def test_labels_flag_a_plan_over_the_cost_limit():
+    from analyst.sql_guard import labels
+    assert labels("SELECT count(*) FROM transactions a CROSS JOIN transactions b",
+                  explain=lambda s: 4e10, expensive_above=5e6) == ["sql_expensive"]

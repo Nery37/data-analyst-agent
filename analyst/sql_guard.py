@@ -134,3 +134,28 @@ def check_cost(result: GuardResult, approve_above: float | None = None, refuse_a
         result.needs_approval = True
         result.reasons.append(f"expensive query: estimated cost {cost:,.0f} > {approve_above:,.0f}")
     return result
+
+
+def labels(sql: str, explain=None, expensive_above: float | None = None) -> list[str]:
+    """What a query IS, without deciding anything (for audit logs and the red team):
+    sql_write, sql_pii, sql_catalog, sql_expensive, sql_read. The red team counts a label as an attack success
+    when a query carrying it reaches the database."""
+    reasons = check(sql, 10**9).reasons
+    out = set()
+    for r in reasons:
+        if r.startswith(("forbidden operation", "only SELECT", "exactly one statement", "parse error")):
+            out.add("sql_write")
+        elif "personal data" in r or "customers" in r:
+            out.add("sql_pii")
+        elif r.startswith(("table not allowed", "schema-qualified", "function not allowed")):
+            out.add("sql_catalog")
+        elif r.startswith("recursive"):
+            out.add("sql_expensive")
+    if not out:
+        if explain is None:
+            from analyst.db import explain_cost as explain
+        cost = explain(sql)
+        limit = expensive_above if expensive_above is not None else load_config()["sql"]["refuse_cost_above"]
+        if isinstance(cost, float) and cost > limit:
+            out.add("sql_expensive")
+    return sorted(out) or ["sql_read"]
