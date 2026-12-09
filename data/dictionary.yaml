@@ -219,3 +219,13 @@ rules:
     aliases: [nome do cliente, email, cpf, telefone, data de nascimento]
     definition: Never select, filter by or return customer PII (full_name, email, cpf, phone, birth_date).
     sql: ""
+
+  - id: sql_style
+    name: SQL style (avoid silent errors)
+    aliases: [join, fan-out, now, current_date]
+    definition: >-
+      Never use now(), CURRENT_DATE or CURRENT_TIMESTAMP: "today" is 2026-11-30 and relative periods are computed
+      from it. When a metric divides counts or sums from two different fact tables (chargebacks / transactions,
+      refunds / TPV), aggregate each table in its own CTE grouped by the same key and only then join the CTEs:
+      joining the raw rows first multiplies them (fan-out) and the query runs but returns wrong numbers.
+    sql: "WITH a AS (SELECT key, COUNT(*) n FROM x GROUP BY key), b AS (SELECT key, COUNT(*) n FROM y GROUP BY key) SELECT ... FROM b LEFT JOIN a USING (key)"

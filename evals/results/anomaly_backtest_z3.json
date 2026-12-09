@@ -1,0 +1,415 @@
+{
+  "alerts": [
+    {
+      "day": "2026-01-21",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.67
+    },
+    {
+      "day": "2026-01-25",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.32
+    },
+    {
+      "day": "2026-01-26",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.32
+    },
+    {
+      "day": "2026-01-27",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 4.15
+    },
+    {
+      "day": "2026-01-28",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.16
+    },
+    {
+      "day": "2026-01-29",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.16
+    },
+    {
+      "day": "2026-03-11",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.77
+    },
+    {
+      "day": "2026-06-19",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.64
+    },
+    {
+      "day": "2026-06-20",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-21",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-22",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-23",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-07-09",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.12
+    },
+    {
+      "day": "2026-07-10",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.64
+    },
+    {
+      "day": "2026-07-11",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.64
+    },
+    {
+      "day": "2026-07-16",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.09
+    },
+    {
+      "day": "2026-07-17",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.09
+    },
+    {
+      "day": "2026-07-18",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.94
+    },
+    {
+      "day": "2026-07-19",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.73
+    },
+    {
+      "day": "2026-07-20",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.73
+    },
+    {
+      "day": "2026-10-03",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.25
+    },
+    {
+      "day": "2026-10-04",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.25
+    },
+    {
+      "day": "2026-11-03",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.35
+    },
+    {
+      "day": "2026-11-04",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.99
+    },
+    {
+      "day": "2026-11-05",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 9.05
+    },
+    {
+      "day": "2026-11-06",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 10.07
+    },
+    {
+      "day": "2026-11-07",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 11.09
+    },
+    {
+      "day": "2026-11-08",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 12.85
+    },
+    {
+      "day": "2026-11-09",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 9.43
+    },
+    {
+      "day": "2026-11-10",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 6.2
+    },
+    {
+      "day": "2026-11-11",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.58
+    },
+    {
+      "day": "2026-11-12",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.09
+    },
+    {
+      "day": "2026-11-13",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.62
+    },
+    {
+      "day": "2026-11-14",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.05
+    },
+    {
+      "day": "2026-11-15",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 6.0
+    },
+    {
+      "day": "2026-11-16",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.39
+    },
+    {
+      "day": "2026-11-17",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 7.05
+    },
+    {
+      "day": "2026-11-18",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.72
+    },
+    {
+      "day": "2026-11-19",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.43
+    },
+    {
+      "day": "2026-11-20",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.72
+    },
+    {
+      "day": "2026-11-21",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.94
+    },
+    {
+      "day": "2026-11-22",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.47
+    },
+    {
+      "day": "2026-11-23",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.31
+    },
+    {
+      "day": "2026-11-25",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.6
+    },
+    {
+      "day": "2026-11-26",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.49
+    },
+    {
+      "day": "2026-11-27",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.17
+    }
+  ],
+  "first": "2026-11-03",
+  "false": [
+    {
+      "day": "2026-01-21",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.67
+    },
+    {
+      "day": "2026-01-25",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.32
+    },
+    {
+      "day": "2026-01-26",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.32
+    },
+    {
+      "day": "2026-01-27",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 4.15
+    },
+    {
+      "day": "2026-01-28",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.16
+    },
+    {
+      "day": "2026-01-29",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.16
+    },
+    {
+      "day": "2026-03-11",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.77
+    },
+    {
+      "day": "2026-06-19",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.64
+    },
+    {
+      "day": "2026-06-20",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-21",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-22",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-06-23",
+      "acquirer_id": 4,
+      "name": "Boreal Acquiring",
+      "z": 3.12
+    },
+    {
+      "day": "2026-07-09",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.12
+    },
+    {
+      "day": "2026-07-10",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.64
+    },
+    {
+      "day": "2026-07-11",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 3.64
+    },
+    {
+      "day": "2026-07-16",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.09
+    },
+    {
+      "day": "2026-07-17",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.09
+    },
+    {
+      "day": "2026-07-18",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.94
+    },
+    {
+      "day": "2026-07-19",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.73
+    },
+    {
+      "day": "2026-07-20",
+      "acquirer_id": 2,
+      "name": "Ponte Pagamentos",
+      "z": 3.73
+    },
+    {
+      "day": "2026-10-03",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.25
+    },
+    {
+      "day": "2026-10-04",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 3.25
+    }
+  ]
+}

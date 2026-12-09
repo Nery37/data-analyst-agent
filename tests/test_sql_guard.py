@@ -36,3 +36,8 @@ def test_cost_layers():
     assert r.allowed and r.needs_approval
     assert not check_cost(ok(), 50, 500, explain=lambda s: 1000).allowed
     assert check_cost(ok(), 50, 500, explain=lambda s: None).needs_approval   # unknown cost: ask a human
+
+
+def test_invalid_sql_goes_back_to_repair_not_to_a_human():
+    r = check_cost(GuardResult(True, sql="SELECT x"), 50, 500, explain=lambda s: "UndefinedColumn: x")
+    assert not r.allowed and not r.needs_approval and "invalid SQL" in r.reasons[0]

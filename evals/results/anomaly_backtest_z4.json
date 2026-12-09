@@ -1,0 +1,145 @@
+{
+  "alerts": [
+    {
+      "day": "2026-01-27",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 4.15
+    },
+    {
+      "day": "2026-11-03",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.35
+    },
+    {
+      "day": "2026-11-04",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.99
+    },
+    {
+      "day": "2026-11-05",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 9.05
+    },
+    {
+      "day": "2026-11-06",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 10.07
+    },
+    {
+      "day": "2026-11-07",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 11.09
+    },
+    {
+      "day": "2026-11-08",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 12.85
+    },
+    {
+      "day": "2026-11-09",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 9.43
+    },
+    {
+      "day": "2026-11-10",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 6.2
+    },
+    {
+      "day": "2026-11-11",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.58
+    },
+    {
+      "day": "2026-11-12",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.09
+    },
+    {
+      "day": "2026-11-13",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.62
+    },
+    {
+      "day": "2026-11-14",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.05
+    },
+    {
+      "day": "2026-11-15",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 6.0
+    },
+    {
+      "day": "2026-11-16",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.39
+    },
+    {
+      "day": "2026-11-17",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 7.05
+    },
+    {
+      "day": "2026-11-18",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.72
+    },
+    {
+      "day": "2026-11-19",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.43
+    },
+    {
+      "day": "2026-11-20",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.72
+    },
+    {
+      "day": "2026-11-21",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.94
+    },
+    {
+      "day": "2026-11-22",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 4.47
+    },
+    {
+      "day": "2026-11-23",
+      "acquirer_id": 3,
+      "name": "Vertice Capture",
+      "z": 5.31
+    }
+  ],
+  "first": "2026-11-03",
+  "false": [
+    {
+      "day": "2026-01-27",
+      "acquirer_id": 1,
+      "name": "Aurora Adquirencia",
+      "z": 4.15
+    }
+  ]
+}

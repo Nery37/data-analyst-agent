@@ -1,0 +1,8 @@
+.env
+.env.*
+config.yaml
+runs/
+.models/
+.git/
+evals/results/
+**/__pycache__/

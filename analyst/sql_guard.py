@@ -117,6 +117,10 @@ def check_cost(result: GuardResult, approve_above: float | None = None, refuse_a
     if explain is None:
         from analyst.db import explain_cost as explain
     cost = explain(result.sql)
+    if isinstance(cost, str):                     # the database rejected the SQL: a bug to repair, not a risk
+        result.allowed = False
+        result.reasons.append(f"invalid SQL: {cost}")
+        return result
     result.cost = cost
     if cost is None:
         result.needs_approval = True

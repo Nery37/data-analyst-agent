@@ -1,4 +1,7 @@
-# Local stack. Phase 1 needs only postgres: `docker compose up -d postgres`.
+# Local stack: Postgres + the analyst API + n8n + a Cloudflare quick tunnel (public HTTPS URL for Telegram's
+# webhook, free, no account). Secrets come from .env (never committed).
+#   docker compose up -d postgres            # phase 1: data only
+#   docker compose up -d                     # everything
 services:
   postgres:
     image: postgres:16
@@ -13,5 +16,35 @@ services:
       interval: 5s
       retries: 10
 
+  api:
+    build: .
+    env_file: .env
+    environment:
+      ANALYST_DATABASE_URL: postgresql://analyst_ro:${ANALYST_RO_PASSWORD}@postgres:5432/pagare
+      DATABASE_URL: postgresql://pagare_owner:${POSTGRES_PASSWORD}@postgres:5432/pagare
+    ports: ["8080:8080"]
+    volumes: [analyst_state:/app/runs]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  n8n:
+    image: n8nio/n8n:latest
+    environment:
+      N8N_HOST: localhost
+      WEBHOOK_URL: ${N8N_PUBLIC_URL:-http://localhost:5678/}   # the tunnel URL, for Telegram's webhook
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      ANALYST_API_URL: http://api:8080
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    ports: ["5678:5678"]
+    volumes: [n8n_data:/home/node/.n8n]
+    depends_on: [api]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://n8n:5678
+    depends_on: [n8n]
+
 volumes:
   pgdata:
+  analyst_state:
+  n8n_data:

@@ -54,16 +54,21 @@ def run_query(sql: str, max_rows: int | None = None, role: str = "ro") -> QueryR
         return QueryResult(error=f"{type(e).__name__}: {msg}")
 
 
-def explain_cost(sql: str) -> float | None:
-    """Planner's total cost estimate (EXPLAIN without ANALYZE: nothing is executed)."""
+def explain_cost(sql: str) -> float | str | None:
+    """Planner's total cost estimate (EXPLAIN without ANALYZE: nothing is executed).
+    Returns the cost; a string with the error if the SQL itself is invalid (so it goes back to repair, not to a
+    human); None if the cost could not be obtained for another reason (connection)."""
     try:
         with psycopg.connect(dsn("ro"), connect_timeout=10) as conn:
             plan: Any = conn.execute("EXPLAIN (FORMAT JSON) " + sql).fetchone()[0]
             if isinstance(plan, str):
                 plan = json.loads(plan)
             return float(plan[0]["Plan"]["Total Cost"])
-    except psycopg.Error:
+    except psycopg.OperationalError:
         return None
+    except psycopg.Error as e:
+        msg = (getattr(e, "diag", None) and e.diag.message_primary) or str(e).splitlines()[0]
+        return f"{type(e).__name__}: {msg}"
 
 
 def schema_ddl() -> str:

@@ -18,7 +18,7 @@ DENSE, SPARSE = "BAAI/bge-small-en-v1.5", "Qdrant/bm25"
 JOIN_PARENTS = {"transactions": ["merchants", "acquirers"], "transaction_fees": ["transactions"],
                 "refunds": ["transactions"], "chargebacks": ["transactions"], "fraud_alerts": ["transactions"],
                 "payouts": ["merchants"], "cards": ["customers"]}
-GLOBAL_RULES = ["local_time", "money", "exclude_test", "pii", "ambiguous_terms"]
+GLOBAL_RULES = ["local_time", "money", "exclude_test", "pii", "ambiguous_terms", "sql_style"]
 
 
 @lru_cache
