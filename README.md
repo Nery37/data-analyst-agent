@@ -5,6 +5,8 @@ A secure **text-to-SQL analyst** for Pagare, a fictional Brazilian payments comp
 query on Postgres with a read-only role, then answers with the number, a chart and the query it used. Every technique was
 measured on a golden set before it went in.
 
+**Case study with a narrated video (EN/PT):** https://vinicius-nery-data-analyst-agent.vercel.app
+
 - **LangGraph** does the reasoning: classify, generate, validate, ask a human, execute, answer.
 - **n8n** runs the integrations: the Telegram channel, the approval buttons, a weekly report and a daily anomaly alert.
 - **Postgres** holds seeded, reproducible data with traps that separate SQL that *runs* from SQL that is *right*.
